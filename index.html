@@ -156,7 +156,7 @@ details p{font-size:15px;opacity:.85;margin:8px 0 0}
 
 <div class="ov" id="start">
   <h2>Legàmi</h2>
-  <div class="demo">🧵 🏮 🌿 🎨 ✨ 🔍 🃏<br>🪞 🎈 🏺 🧭 🧩 🧮</div>
+  <div class="demo">🧵 🏮 🌿 🔦 ✨ 🔍 🃏<br>🪞 🎈 🏺 🧭 🧩 🧮</div>
   <p>Tredici piccoli giochi, ognuno con più varianti, mescolati a caso. Ogni livello è un enigma nuovo e non sai mai quale arriva.</p>
   <p style="opacity:.6;font-size:15px">Tra un livello e l'altro, un respiro e un momento per lasciar andare il corpo. Nessuna fretta, nessun punteggio. Se la luce finisce si ricomincia e basta.</p>
   <p id="sPhrase"></p>
@@ -430,39 +430,45 @@ const sentieri={name:'Sentieri',icon:'🌿',short:'Ruota i tasselli: nessun sent
 };
 
 /* =========================================================
-   MODE 4 — Sfumature: reorder a gradient (corners, rows, single tint)
+   MODE 4 — Ombre: recognise things from their shadow (whose shadow / find the shadow)
    ========================================================= */
-const sfumature={name:'Sfumature',icon:'🎨',short:'Riordina i colori in una sfumatura',how:'Tocca due tasselli per scambiarli. Quelli con il puntino sono già al loro posto.',budget:true,
- gen(n,r){const v=r()<.4?'angoli':r()<.5?'righe':'tinta',cols=4,rows=5+Math.min(1,Math.floor(n/20)),N=cols*rows,h=r()*360;
-  const C=[hsl(h,70,64),hsl(h+70+r()*40,65,55),hsl(h+170+r()*40,55,42),hsl(h+250+r()*40,70,72)],col=[];
-  for(let i=0;i<N;i++){const x=i%cols,y=Math.floor(i/cols),u=x/(cols-1),w=y/(rows-1);
-   if(v==='angoli')col.push([0,1,2].map(k=>Math.round(C[0][k]*(1-u)*(1-w)+C[1][k]*u*(1-w)+C[2][k]*(1-u)*w+C[3][k]*u*w)));
-   else if(v==='righe')col.push(hsl(h+y*(260/rows),65,76-u*36));
-   else col.push(hsl(h+w*55,35+u*45,74-w*34))}
-  const fixed=new Set([0,cols-1,N-cols,N-1]);if(v==='righe')for(let y=0;y<rows;y++)fixed.add(y*cols);
-  const extra=Math.max(0,Math.round(N*Math.max(.2,.4-n*.006))-(v==='righe'?rows-2:0));shuffle([...Array(N).keys()].filter(i=>!fixed.has(i)),r).slice(0,extra).forEach(i=>fixed.add(i));
-  const mov=[...Array(N).keys()].filter(i=>!fixed.has(i));let cur,bad;
-  do{cur=[...Array(N).keys()];const sh=shuffle(mov,r);mov.forEach((p,i)=>cur[p]=sh[i]);bad=cur.filter((x,i)=>x!==i).length}while(bad<mov.length*.6);
-  return{cols,rows,col,fixed,cur,sel:-1,dn:-1,off:[...Array(N)].map(()=>[0,0]),inkMax:Math.ceil(bad*2)+6,
-   vn:{angoli:'Quattro angoli',righe:'Righe',tinta:'Una tinta'}[v],tip:{angoli:'Ricomponi la sfumatura tra i quattro angoli',righe:'Ogni riga va dal chiaro allo scuro',tinta:'Una sola tinta che cambia piano piano'}[v]}},
- layout(){grid(L.cols,L.rows,86)},
- won(){return L.cur.every((v,i)=>v===i)},
- swap(a,b,free){if(!free&&!spend())return;const[ax,ay]=center(a),[bx,by]=center(b);[L.cur[a],L.cur[b]]=[L.cur[b],L.cur[a]];L.off[a]=[bx-ax,by-ay];L.off[b]=[ax-bx,ay-by];
-  A.note(L.cur[a]===a||L.cur[b]===b?7:2,.04,1.3);L.sel=-1;if(this.won())A.done();check()},
- down(x,y){const c=cellAt(x,y);L.dn=c;if(c<0||L.fixed.has(c))return false;if(L.sel<0){L.sel=c;A.tick(2)}return true},
- up(x,y){const c=cellAt(x,y);if(c<0||L.fixed.has(c)||state!=='play')return;
-  if(c!==L.dn&&L.dn>=0&&!L.fixed.has(L.dn)){this.swap(L.dn,c);return}
-  if(L.sel>=0&&L.sel!==c)this.swap(L.sel,c);else if(L.sel===c&&L.dn===c&&L.wasSel)L.sel=-1;L.wasSel=L.sel===c},
- hint(){const p=L.cur.findIndex((v,i)=>v!==i);if(p>=0){this.swap(p,L.cur.indexOf(p),true);toast('Un colore è tornato a casa')}},
- status(){return null},
- draw(t,dt){const N=L.cols*L.rows,wonNow=state==='won';L.gap=(L.gap??3)+((wonNow?0:3)-(L.gap??3))*Math.min(1,dt*3);const g=L.gap;
-  const order=[...Array(N).keys()].sort((a,b)=>(a===L.sel)-(b===L.sel));
-  for(const c of order){const o=L.off[c];o[0]*=Math.max(0,1-dt*10);o[1]*=Math.max(0,1-dt*10);
-   const[x,y]=center(c),s=c===L.sel?1.1:1,w=(cs-g*2)*s,[R,G,Bc]=L.col[L.cur[c]];
-   ctx.save();if(c===L.sel){ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=16}
-   ctx.fillStyle=`rgb(${R},${G},${Bc})`;rr(x+o[0]-w/2,y+o[1]-w/2,w,w,cs*.16*(g/3));ctx.fill();ctx.restore();
-   if(c===L.sel){ctx.strokeStyle='#fff';ctx.lineWidth=2;rr(x-w/2,y-w/2,w,w,cs*.16);ctx.stroke()}
-   if(L.fixed.has(c)&&!wonNow){ctx.fillStyle='rgba(0,0,0,.35)';circle(x,y,cs*.06);ctx.fill()}}}
+const silCache=new Map();
+function sil(e,size){const k=e+'|'+size+'|'+DPR;if(silCache.has(k))return silCache.get(k);const s=Math.ceil(size*DPR),c=document.createElement('canvas');c.width=c.height=Math.ceil(s*1.4);
+ const x=c.getContext('2d');x.textAlign='center';x.textBaseline='middle';x.font=`${s}px ${EF}`;x.fillStyle='#fff';x.fillText(e,c.width/2,c.height/2+s*.04);
+ x.globalCompositeOperation='source-in';x.fillStyle='#d6ddff';x.fillRect(0,0,c.width,c.height);silCache.set(k,c);return c}
+function drawSil(e,x,y,size,alpha=1){const c=sil(e,Math.round(size)),w=c.width/DPR;ctx.save();ctx.globalAlpha*=alpha;ctx.shadowColor='rgba(170,185,255,.6)';ctx.shadowBlur=14;ctx.drawImage(c,x-w/2,y-w/2,w,w);ctx.restore()}
+const ombre={name:'Ombre',icon:'🔦',short:"Riconosci le figure dalla loro ombra",how:"A volte vedi un'ombra e devi trovare a chi appartiene, a volte vedi una figura e devi trovare la sua ombra. Cinque ombre e il livello è fatto.",budget:false,
+ gen(n,r){const v=r()<.6?'ombra':'trova',per=n<10?3:4,all=shuffle(CATS.flatMap(c=>c.it),r),rounds=[];
+  for(let i=0;i<5;i++)rounds.push({opts:all.slice(i*per,i*per+per),ans:Math.floor(r()*per)});
+  return{rounds,ri:0,per,v,cols:1,rows:1,dim:new Set(),shake:[0,0,0,0],found:false,glow:0,
+   vn:v==='ombra'?"Di chi è l'ombra":"Trova l'ombra",tip:v==='ombra'?"Di chi è quest'ombra?":"Qual è l'ombra di questa figura?"}},
+ geo(){const a=area(),big=Math.min(a.w*.5,a.h*.3,170),ph=big+40,cols=L.per===3?3:2,rows=L.per===3?1:2,
+  ts=Math.min((a.w-16*(cols-1))/cols,(a.h-ph-36-16*(rows-1))/rows,140),gw=cols*ts+(cols-1)*16,gh=rows*ts+(rows-1)*16,top=a.y+(a.h-(ph+28+gh))/2;
+  return{a,big,ph,cols,ts,px:W/2-(big+40)/2,py:top,x0:W/2-gw/2,y0:top+ph+28,gh}},
+ pos(i){const g=this.geo();return[g.x0+(i%g.cols)*(g.ts+16),g.y0+Math.floor(i/g.cols)*(g.ts+16)]},
+ layout(){},
+ won(){return L.ri>=L.rounds.length},
+ down(x,y){if(L.found)return false;const g=this.geo(),R=L.rounds[L.ri];
+  for(let i=0;i<L.per;i++){const[px,py]=this.pos(i);if(x>=px&&x<=px+g.ts&&y>=py&&y<=py+g.ts){
+   if(L.dim.has(i))return false;
+   if(i===R.ans){L.found=true;A.done();burstAt(px+g.ts/2,py+g.ts/2,'#c4b5fd',16);toast(`Era l'ombra di: ${R.opts[i][1]}`);
+    const lv=L;setTimeout(()=>{if(L!==lv)return;L.ri++;L.dim.clear();L.found=false;L.glow=0;updInk();if(this.won())check()},1600)}
+   else{L.shake[i]=1;L.dim.add(i);A.soft()}return false}}return false},
+ hint(){if(L.found)return;const R=L.rounds[L.ri],c=R.opts.map((_,i)=>i).filter(i=>i!==R.ans&&!L.dim.has(i));if(c.length){L.dim.add(c[0]);toast('Una in meno tra cui scegliere')}},
+ status(){return`${L.vn} · ${Math.min(L.ri+1,5)} di 5`},
+ draw(t,dt){if(L.ri>=L.rounds.length)return;const R=L.rounds[L.ri],g=this.geo(),[te,tn]=R.opts[R.ans];if(L.found)L.glow=Math.min(1,L.glow+dt*2);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const pw=g.big+40,cx=g.px+pw/2,cy=g.py+g.ph/2;
+  ctx.fillStyle='rgba(255,255,255,.05)';rr(g.px,g.py,pw,g.ph,26);ctx.fill();ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1.5;rr(g.px,g.py,pw,g.ph,26);ctx.stroke();
+  if(L.v==='ombra'){drawSil(te,cx,cy,g.big*.62,1-L.glow);if(L.glow>0){ctx.globalAlpha=L.glow;ctx.font=`${Math.round(g.big*.62)}px ${EF}`;emo(te,cx,cy+g.big*.03);ctx.globalAlpha=1}}
+  else{ctx.font=`${Math.round(g.big*.55)}px ${EF}`;emo(te,cx,cy-g.big*.06);ctx.fillStyle='rgba(255,255,255,.88)';ctx.font='700 15px Nunito,sans-serif';ctx.fillText(tn,cx,g.py+g.ph-20)}
+  R.opts.forEach(([em,nm],i)=>{let[x,y]=this.pos(i);L.shake[i]=Math.max(0,L.shake[i]-dt*2);x+=Math.sin(t*38)*7*L.shake[i];
+   const dim=L.dim.has(i),ok=L.found&&i===R.ans;ctx.globalAlpha=dim?.3:L.found&&!ok?.5:1;
+   ctx.save();if(ok){ctx.shadowColor='#c4b5fd';ctx.shadowBlur=28*L.glow}ctx.fillStyle=ok?`rgba(196,181,253,${.12+.2*L.glow})`:'rgba(255,255,255,.08)';rr(x,y,g.ts,g.ts,20);ctx.fill();ctx.restore();
+   ctx.strokeStyle=ok?'rgba(196,181,253,.85)':'rgba(255,255,255,.18)';ctx.lineWidth=1.5;rr(x,y,g.ts,g.ts,20);ctx.stroke();
+   if(L.v==='ombra'){ctx.font=`${Math.round(g.ts*.42)}px ${EF}`;emo(em,x+g.ts/2,y+g.ts*.42);ctx.fillStyle='rgba(255,255,255,.88)';ctx.font=`700 ${Math.max(13,Math.round(g.ts*.12))}px Nunito,sans-serif`;ctx.fillText(nm,x+g.ts/2,y+g.ts*.83)}
+   else drawSil(em,x+g.ts/2,y+g.ts/2,g.ts*.5);
+   ctx.globalAlpha=1})}
 };
 
 /* =========================================================
@@ -791,7 +797,7 @@ const conta={name:'Conta',icon:'🧮',short:'Conta con calma e scegli il numero'
 };
 
 /* ---------- Random level selection ---------- */
-const MODES={legami,lanterne,sentieri,sfumature,melodia,intruso,memoria,specchio,bolle,vasetti,labirinto,tessere,conta};
+const MODES={legami,lanterne,sentieri,ombre,melodia,intruso,memoria,specchio,bolle,vasetti,labirinto,tessere,conta};
 const KEYS=Object.keys(MODES);
 let enabled=store.get('modes',KEYS).filter(k=>KEYS.includes(k));KEYS.forEach(k=>{if(!store.get('known_'+k,false)){store.set('known_'+k,true);if(!enabled.includes(k))enabled.push(k)}});if(!enabled.length)enabled=KEYS.slice();
 let cur=store.get('cur',null);
@@ -906,8 +912,8 @@ $('bSkip').onclick=()=>{sheet.classList.remove('show');fade=1;newLevel(level+1)}
 $('bStart').onclick=()=>{A.init();try{A.ctx&&A.ctx.resume()}catch(_){}const s=$('start');s.classList.remove('show');s.style.opacity=0;s.style.pointerEvents='none';
  askMood(false,()=>{const ks=modePool(KEYS.filter(k=>enabled.includes(k)));if(stress!==null&&!ks.includes(cur.mode)){fade=1;newLevel(level);return}if(M===melodia&&L.phase!=='done'){L.phase='wait';L.pos=0;L.play={i:0,t:performance.now()+1500}}})};
 /* ---------- Stress check: how are you, 1–10, and games tuned to it ---------- */
-const POOLS={low:['lanterne','tessere','sentieri','vasetti','labirinto','legami','specchio','melodia','sfumature'],
- mid:['legami','sfumature','specchio','sentieri','vasetti','intruso','memoria','bolle','labirinto','melodia'],
+const POOLS={low:['lanterne','tessere','sentieri','vasetti','labirinto','legami','specchio','melodia','ombre'],
+ mid:['legami','ombre','specchio','sentieri','vasetti','intruso','memoria','bolle','labirinto','melodia'],
  high:['bolle','memoria','conta','melodia','labirinto','intruso','legami']};
 let stress=null,stressFirst=null,sessWins=0,moodCb=null,moodSel=null;
 const band=v=>v>=8?'high':v>=4?'mid':'low';

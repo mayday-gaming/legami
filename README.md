@@ -13,7 +13,7 @@ Thirteen games, each with several variants picked at random:
 | 🧵 | Legàmi | Connect pairs without crossing threads | associations (🐝 → 🌸), twins, colours |
 | 🏮 | Lanterne | Light every lantern | cross, diagonals, row, column neighbourhoods |
 | 🌿 | Sentieri | Rotate tiles until no path is left open | garden, spring (bring water everywhere), fixed stones |
-| 🎨 | Sfumature | Swap tiles to rebuild a colour gradient | four corners, rows, single tint |
+| 🔦 | Ombre | Recognise things from their shadow | whose shadow is it, find the shadow |
 | ✨ | Melodia | Listen to the stars, then repeat the melody | classic, echo (grows one note at a time), backwards |
 | 🔍 | Intruso | Find the odd one out (every item is labelled) | by family, by colour |
 | 🃏 | Memoria | Memory card pairs | identical, associated, colours |
