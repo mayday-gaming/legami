@@ -1,0 +1,12 @@
+{
+  "name": "legami",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx --yes serve ."
+  },
+  "devDependencies": {
+    "playwright": "1.65.1"
+  }
+}
